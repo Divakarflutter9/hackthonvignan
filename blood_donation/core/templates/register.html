@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+{% block hero_title %}Join as a Donor{% endblock %}
+{% block hero_subtitle %}Your Donation Can Save Lives{% endblock %}
+{% block extra_head %}
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAM8RAAocwSRFQiuIcJ0PyYGCBA1LyZvxM&libraries=places"></script>
+    <script>
+        function initMap() {
+            navigator.geolocation.getCurrentPosition(function(position) {
+                document.getElementById('id_latitude').value = position.coords.latitude;
+                document.getElementById('id_longitude').value = position.coords.longitude;
+            });
+            var map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 10,
+                center: {lat: -33, lng: 151}
+            });
+            var marker = new google.maps.Marker({
+                position: {lat: -33, lng: 151},
+                map: map,
+                draggable: true
+            });
+            google.maps.event.addListener(marker, 'dragend', function() {
+                document.getElementById('id_latitude').value = marker.getPosition().lat();
+                document.getElementById('id_longitude').value = marker.getPosition().lng();
+            });
+        }
+        window.onload = initMap;
+    </script>
+{% endblock %}
+
+{% block content %}
+    <h2 class="text-center text-danger">Donor Registration</h2>
+    <div class="card p-4">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div id="map" style="height: 400px; width: 100%; margin-bottom: 20px; border-radius: 10px;"></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-user-plus"></i> Register</button>
+        </form>
+    </div>
+{% endblock %}

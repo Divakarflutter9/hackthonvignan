@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Need Blood{% endblock %}
+{% block hero_title %}Request Blood Now{% endblock %}
+{% block hero_subtitle %}Find Donors Near You{% endblock %}
+{% block extra_head %}
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAM8RAAocwSRFQiuIcJ0PyYGCBA1LyZvxM"></script>
+    <script>
+        function initMap() {
+            var map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 10,
+                center: {lat: 0, lng: 0}
+            });
+            var donors = JSON.parse('{{ donors_json|safe }}');
+            donors.forEach(function(donor) {
+                new google.maps.Marker({
+                    position: {lat: donor.lat, lng: donor.lng},
+                    map: map,
+                    title: donor.name
+                });
+            });
+            if (donors.length > 0) {
+                var bounds = new google.maps.LatLngBounds();
+                donors.forEach(function(donor) {
+                    bounds.extend({lat: donor.lat, lng: donor.lng});
+                });
+                map.fitBounds(bounds);
+            }
+        }
+        window.onload = initMap;
+    </script>
+{% endblock %}
+
+{% block content %}
+    <h2 class="text-center text-danger">Need Blood?</h2>
+    <div class="card p-4 mb-4">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-danger"><i class="fas fa-tint"></i> Submit Request</button>
+        </form>
+    </div>
+    <h3>Available Donors</h3>
+    <div id="map" style="height: 400px; width: 100%; margin-bottom: 20px; border-radius: 10px;"></div>
+    <div class="row">
+        {% for donor in donors %}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-user"></i> {{ donor.username }} - {{ donor.blood_group }}</h5>
+                        <p><i class="fas fa-phone"></i> Contact: {{ donor.contact }}</p>
+                        <a href="tel:{{ donor.contact }}" class="btn btn-call"><i class="fas fa-phone"></i> Call</a>
+                        <a href="https://wa.me/{{ donor.contact }}?text=Need%20blood%20donation" class="btn btn-whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ donor.latitude }},{{ donor.longitude }}" target="_blank" class="btn btn-direction"><i class="fas fa-map-marker-alt"></i> Directions</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card p-4">
+                <p><i class="fas fa-info-circle"></i> No eligible donors found.</p>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

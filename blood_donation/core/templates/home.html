@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+{% block hero_title %}Save Lives with Blood Donation{% endblock %}
+{% block hero_subtitle %}Join our community to connect donors and recipients{% endblock %}
+
+{% block content %}
+    <h2 class="text-center text-danger">Welcome to Blood Donation Platform</h2>
+    <div class="text-center mb-4">
+        <a href="{% url 'need_blood' %}"><img src="https://via.placeholder.com/800x400?text=Blood+Donation+Image" alt="Blood Donation" class="img-fluid rounded"></a>
+    </div>
+    <h3 class="mt-4">Recent Blood Requests</h3>
+    <div class="row">
+        {% for req in recent_requests %}
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ req.name }} - {{ req.blood_group }}</h5>
+                        <p>Contact: {{ req.contact }}</p>
+                        <a href="tel:{{ req.contact }}" class="btn btn-call"><i class="fas fa-phone"></i> Call</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>No recent blood requests.</p>
+        {% endfor %}
+    </div>
+    <h3 class="mt-4">Features</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Easy Registration</h5>
+                    <p>Sign up as a donor in minutes with our simple form.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Requests</h5>
+                    <p>Request blood and find nearby donors instantly.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Map Integration</h5>
+                    <p>Locate donors with our interactive Google Maps feature.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <h3 class="mt-4">About Us</h3>
+    <div class="card">
+        <div class="card-body">
+            <p>We connect donors and those in need to save lives through a seamless platform.</p>
+            <a href="{% url 'about' %}" class="btn btn-primary">Learn More</a>
+        </div>
+    </div>
+{% endblock %}
